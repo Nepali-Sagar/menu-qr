@@ -1,50 +1,182 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { logout } from "@/app/auth/actions";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export default async function DashboardPage() {
-  if (!isSupabaseConfigured()) {
-    redirect("/login");
-  }
+type ChecklistItemProps = {
+  title: string;
+  detail: string;
+  complete: boolean;
+  href?: string;
+};
 
+function ChecklistItem({ title, detail, complete, href }: ChecklistItemProps) {
+  const content = (
+    <div className="flex items-start gap-3">
+      <span
+        aria-label={complete ? "Complete" : "Not complete"}
+        className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
+          complete ? "bg-green-100 text-green-800" : "bg-stone-100 text-stone-500"
+        }`}
+      >
+        {complete ? "✓" : "·"}
+      </span>
+      <span>
+        <span className="block font-medium">{title}</span>
+        <span className="mt-1 block text-sm leading-5 text-muted-foreground">
+          {detail}
+        </span>
+      </span>
+    </div>
+  );
+
+  return (
+    <li className="rounded-xl border bg-white p-4">
+      {href ? (
+        <Link className="block rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring" href={href}>
+          {content}
+        </Link>
+      ) : (
+        content
+      )}
+    </li>
+  );
+}
+
+export default async function DashboardPage() {
   const supabase = await createSupabaseServerClient();
   const {
     data: { user },
-    error,
+    error: authError,
   } = await supabase.auth.getUser();
 
-  if (error) {
-    throw error;
+  if (authError) {
+    throw new Error(`Could not verify your session: ${authError.message}`);
   }
   if (!user) {
     redirect("/login");
   }
 
+  const { data: restaurant, error: restaurantError } = await supabase
+    .from("restaurants")
+    .select("id, name, slug, is_published")
+    .eq("owner_id", user.id)
+    .maybeSingle();
+
+  if (restaurantError) {
+    throw new Error(`Could not load your restaurant: ${restaurantError.message}`);
+  }
+
+  let categoryCount = 0;
+  let availableItemCount = 0;
+
+  if (restaurant) {
+    const [{ count: categories, error: categoryError }, { count: items, error: itemError }] =
+      await Promise.all([
+        supabase
+          .from("categories")
+          .select("id", { count: "exact", head: true })
+          .eq("restaurant_id", restaurant.id),
+        supabase
+          .from("menu_items")
+          .select("id", { count: "exact", head: true })
+          .eq("restaurant_id", restaurant.id)
+          .eq("is_available", true),
+      ]);
+
+    if (categoryError) {
+      throw new Error(`Could not check your categories: ${categoryError.message}`);
+    }
+    if (itemError) {
+      throw new Error(`Could not check your menu items: ${itemError.message}`);
+    }
+
+    categoryCount = categories ?? 0;
+    availableItemCount = items ?? 0;
+  }
+
+  const detailsComplete = Boolean(restaurant?.name && restaurant.slug);
+  const published = restaurant?.is_published ?? false;
+  const checklist: ChecklistItemProps[] = [
+    {
+      title: "Add restaurant details",
+      detail: detailsComplete
+        ? `${restaurant?.name} · /menu/${restaurant?.slug}`
+        : "Add your restaurant name and choose its permanent menu address.",
+      complete: detailsComplete,
+      href: "/dashboard/restaurant",
+    },
+    {
+      title: "Add a category",
+      detail: categoryCount
+        ? `${categoryCount} ${categoryCount === 1 ? "category" : "categories"} added.`
+        : "Create a category such as Momo, Drinks, or Main dishes.",
+      complete: categoryCount > 0,
+    },
+    {
+      title: "Add items",
+      detail: availableItemCount
+        ? `${availableItemCount} available ${availableItemCount === 1 ? "item" : "items"} on your menu.`
+        : "Add at least one available menu item before publishing.",
+      complete: availableItemCount > 0,
+    },
+    {
+      title: "Publish",
+      detail: published
+        ? "Your menu is visible to customers."
+        : "Publish after your restaurant details and menu are ready.",
+      complete: published,
+      href: "/dashboard/restaurant",
+    },
+    {
+      title: "Download QR",
+      detail: "Your QR code will be available after the QR step is built.",
+      complete: false,
+    },
+  ];
+
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-3xl flex-col px-5 py-10 sm:px-8">
-      <header className="flex items-center justify-between gap-4 border-b pb-5">
-        <Link className="font-semibold tracking-wide text-orange-800" href="/">
-          MENUQR
-        </Link>
-        <form action={logout}>
-          <button
-            className="min-h-11 rounded-lg border px-4 text-sm font-medium hover:bg-muted"
-            type="submit"
-          >
-            Log out
-          </button>
-        </form>
-      </header>
-      <section className="py-12">
-        <p className="text-sm font-medium text-orange-800">OWNER DASHBOARD</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight">You’re logged in</h1>
-        <p className="mt-3 text-muted-foreground">
-          Your protected MenuQR dashboard is ready. Restaurant setup and menu
-          management are the next development steps.
-        </p>
+    <div className="mx-auto max-w-3xl">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-wide text-orange-800">
+            Owner dashboard
+          </p>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight">
+            {restaurant?.name ? `Welcome, ${restaurant.name}` : "Welcome to MenuQR"}
+          </h1>
+          <p className="mt-2 text-muted-foreground">
+            Follow these steps to get your digital menu ready.
+          </p>
+        </div>
+        <div
+          className={`inline-flex w-fit items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium ${
+            published
+              ? "bg-green-100 text-green-800"
+              : "bg-amber-100 text-amber-900"
+          }`}
+        >
+          <span aria-hidden="true" className="size-2 rounded-full bg-current" />
+          {published ? "Published" : "Not published"}
+        </div>
+      </div>
+
+      <section className="mt-8">
+        <h2 className="text-lg font-semibold">What to do next</h2>
+        <ol className="mt-4 space-y-3">
+          {checklist.map((item) => (
+            <ChecklistItem key={item.title} {...item} />
+          ))}
+        </ol>
       </section>
-    </main>
+
+      {!restaurant && (
+        <Link
+          className="mt-6 inline-flex min-h-12 items-center justify-center rounded-lg bg-orange-800 px-5 font-semibold text-white hover:bg-orange-900"
+          href="/dashboard/restaurant"
+        >
+          Add restaurant details
+        </Link>
+      )}
+    </div>
   );
 }

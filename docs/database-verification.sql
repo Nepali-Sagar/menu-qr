@@ -41,3 +41,11 @@ order by conrelid::regclass::text, conname;
 select pg_get_functiondef(
   'public.enforce_restaurant_publish_rules()'::regprocedure
 );
+
+-- 6. Confirm the restaurant slug availability check exists.
+select
+  routine_name,
+  routine_type
+from information_schema.routines
+where routine_schema = 'public'
+  and routine_name = 'is_restaurant_slug_available';
