@@ -1,12 +1,27 @@
 import { RestaurantForm, type RestaurantProfile } from "@/components/dashboard/restaurant-form";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import {
   createSupabaseServerClient,
   getSupabaseUser,
 } from "@/lib/supabase/server";
 
-export default async function RestaurantProfilePage() {
+export default function RestaurantProfilePage() {
+  return (
+    <Suspense
+      fallback={
+        <p className="mx-auto max-w-3xl py-10 text-sm text-muted-foreground">
+          Loading your restaurant profile…
+        </p>
+      }
+    >
+      <RestaurantProfileContent />
+    </Suspense>
+  );
+}
+
+async function RestaurantProfileContent() {
   await connection();
   const supabase = await createSupabaseServerClient();
   const user = await getSupabaseUser(supabase);

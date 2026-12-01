@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
+import { Suspense } from "react";
 import {
   createSupabaseServerClient,
   getSupabaseUser,
@@ -46,7 +47,21 @@ function ChecklistItem({ title, detail, complete, href }: ChecklistItemProps) {
   );
 }
 
-export default async function DashboardPage() {
+export default function DashboardPage() {
+  return (
+    <Suspense
+      fallback={
+        <p className="mx-auto max-w-3xl py-10 text-sm text-muted-foreground">
+          Loading your dashboard…
+        </p>
+      }
+    >
+      <DashboardContent />
+    </Suspense>
+  );
+}
+
+async function DashboardContent() {
   await connection();
   const supabase = await createSupabaseServerClient();
   const user = await getSupabaseUser(supabase);
