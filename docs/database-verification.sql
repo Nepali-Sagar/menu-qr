@@ -48,4 +48,5 @@ select
   routine_type
 from information_schema.routines
 where routine_schema = 'public'
-  and routine_name = 'is_restaurant_slug_available';
+  and routine_name in ('is_restaurant_slug_available', 'move_category')
+order by routine_name;
