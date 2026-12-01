@@ -14,6 +14,8 @@ export type RestaurantProfile = {
   slug: string | null;
   description: string | null;
   description_ne: string | null;
+  logo_url: string | null;
+  cover_url: string | null;
   address: string | null;
   phone: string | null;
   opening_hours: string | null;

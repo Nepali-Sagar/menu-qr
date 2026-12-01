@@ -31,11 +31,13 @@ export function CategorySection({
   categories,
   items,
   index,
+  restaurantId,
 }: {
   category: MenuCategoryRecord;
   categories: MenuCategoryRecord[];
   items: MenuItemRecord[];
   index: number;
+  restaurantId: string;
 }) {
   const [isEditing, setIsEditing] = useState(false);
   const [isAddingItem, setIsAddingItem] = useState(false);
@@ -245,7 +247,12 @@ export function CategorySection({
         {items.length > 0 ? (
           <ul className="mt-4 space-y-3">
             {items.map((item) => (
-              <MenuItemRow key={item.id} categories={categories} item={item} />
+              <MenuItemRow
+                key={item.id}
+                categories={categories}
+                item={item}
+                restaurantId={restaurantId}
+              />
             ))}
           </ul>
         ) : (

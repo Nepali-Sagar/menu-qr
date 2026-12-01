@@ -6,6 +6,7 @@ import {
   createSupabaseServerClient,
   getSupabaseUser,
 } from "@/lib/supabase/server";
+import { ImageUpload } from "@/components/dashboard/image-upload";
 
 export default function RestaurantProfilePage() {
   return (
@@ -32,7 +33,7 @@ async function RestaurantProfileContent() {
   const { data: restaurant, error } = await supabase
     .from("restaurants")
     .select(
-      "id, name, name_ne, slug, description, description_ne, address, phone, opening_hours, theme, is_published, first_published_at",
+      "id, name, name_ne, slug, description, description_ne, logo_url, cover_url, address, phone, opening_hours, theme, is_published, first_published_at",
     )
     .eq("owner_id", user.id)
     .maybeSingle();
@@ -55,6 +56,30 @@ async function RestaurantProfileContent() {
         </p>
       </div>
       <RestaurantForm restaurant={restaurant as RestaurantProfile | null} />
+      {restaurant ? (
+        <section className="mt-8 space-y-4">
+          <div>
+            <h2 className="text-xl font-semibold">Restaurant images</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Images are optional. Choose a logo and cover photo for your public menu.
+            </p>
+          </div>
+          <ImageUpload
+            currentUrl={restaurant.logo_url}
+            kind="logo"
+            restaurantId={restaurant.id}
+          />
+          <ImageUpload
+            currentUrl={restaurant.cover_url}
+            kind="cover"
+            restaurantId={restaurant.id}
+          />
+        </section>
+      ) : (
+        <p className="mt-6 rounded-xl border bg-white p-4 text-sm text-muted-foreground">
+          Save your restaurant details before adding a logo or cover image.
+        </p>
+      )}
     </div>
   );
 }

@@ -19,9 +19,11 @@ const inputClassName =
 export function MenuManager({
   categories,
   items,
+  restaurantId,
 }: {
   categories: MenuCategoryRecord[];
   items: MenuItemRecord[];
+  restaurantId: string;
 }) {
   const [createState, createAction, isCreating] = useActionState(
     createCategory,
@@ -100,6 +102,7 @@ export function MenuManager({
               categories={categories}
               index={index}
               items={items.filter((item) => item.category_id === category.id)}
+              restaurantId={restaurantId}
             />
           ))}
         </div>

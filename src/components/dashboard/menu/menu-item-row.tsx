@@ -11,15 +11,18 @@ import {
   type MenuCategoryOption,
   type MenuItemRecord,
 } from "@/components/dashboard/menu/menu-item-form";
+import { ImageUpload } from "@/components/dashboard/image-upload";
 
 const initialState: MenuActionState = { kind: "idle", message: "" };
 
 export function MenuItemRow({
   item,
   categories,
+  restaurantId,
 }: {
   item: MenuItemRecord;
   categories: MenuCategoryOption[];
+  restaurantId: string;
 }) {
   const [isEditing, setIsEditing] = useState(false);
   const [deleteState, deleteAction, isDeleting] = useActionState(
@@ -86,6 +89,14 @@ export function MenuItemRow({
             </form>
           </div>
           <MenuActionMessage state={deleteState} />
+          <div className="mt-4">
+            <ImageUpload
+              currentUrl={item.image_url}
+              itemId={item.id}
+              kind="item"
+              restaurantId={restaurantId}
+            />
+          </div>
         </>
       ) : (
         <MenuItemForm

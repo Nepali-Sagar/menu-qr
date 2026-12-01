@@ -530,6 +530,31 @@ export async function deleteMenuItem(
     return owner.state;
   }
 
+  const { data: item, error: itemError } = await owner.supabase
+    .from("menu_items")
+    .select("id, image_url")
+    .eq("id", parsed.data.item_id)
+    .eq("restaurant_id", owner.restaurantId)
+    .maybeSingle();
+
+  if (itemError) {
+    throw new Error(`Could not load the menu item before deleting it: ${itemError.message}`);
+  }
+  if (!item) {
+    return actionFailure("That menu item was not found in your restaurant.");
+  }
+
+  if (item.image_url) {
+    const imagePath = `${owner.restaurantId}/items/${item.id}.webp`;
+    const { error: imageError } = await owner.supabase.storage
+      .from("restaurant-images")
+      .remove([imagePath]);
+
+    if (imageError) {
+      throw new Error(`Could not delete the menu item photo: ${imageError.message}`);
+    }
+  }
+
   const { data, error } = await owner.supabase
     .from("menu_items")
     .delete()

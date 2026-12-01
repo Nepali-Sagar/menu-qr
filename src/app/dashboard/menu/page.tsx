@@ -68,7 +68,7 @@ async function DashboardMenuContent() {
     supabase
       .from("menu_items")
       .select(
-        "id, category_id, name, name_ne, description, description_ne, price, is_available",
+        "id, category_id, name, name_ne, description, description_ne, price, image_url, is_available",
       )
       .eq("restaurant_id", restaurant.id)
       .order("sort_order", { ascending: true })
@@ -87,6 +87,7 @@ async function DashboardMenuContent() {
     <MenuManager
       categories={categoryResult.data ?? []}
       items={itemResult.data ?? []}
+      restaurantId={restaurant.id}
     />
   );
 }

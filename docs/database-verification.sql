@@ -50,3 +50,16 @@ from information_schema.routines
 where routine_schema = 'public'
   and routine_name in ('is_restaurant_slug_available', 'move_category')
 order by routine_name;
+
+-- 7. Confirm the public image bucket and its size/type restrictions.
+select id, name, public, file_size_limit, allowed_mime_types
+from storage.buckets
+where id = 'restaurant-images';
+
+-- 8. Confirm the owner-only Storage policies exist.
+select policyname, roles, cmd
+from pg_policies
+where schemaname = 'storage'
+  and tablename = 'objects'
+  and policyname like 'restaurant_images_owner_%'
+order by policyname;

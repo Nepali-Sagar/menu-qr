@@ -21,6 +21,7 @@ export type MenuItemRecord = {
   description: string | null;
   description_ne: string | null;
   price: number | string;
+  image_url: string | null;
   is_available: boolean;
 };
 
