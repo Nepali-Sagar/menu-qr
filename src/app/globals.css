@@ -128,3 +128,172 @@
     @apply font-sans;
   }
 }
+
+.menu-theme-warm {
+  --menu-background: #FBF3E6;
+  --menu-text: #3B2A20;
+  --menu-muted: #5B4639;
+  --menu-accent: #B84A30;
+  --menu-card: #FFFAF1;
+  --menu-chips: #F0E2CC;
+  color: var(--menu-text);
+  background-color: var(--menu-background);
+  font-family: var(--font-warm-body), sans-serif;
+}
+
+.menu-theme-warm .menu-heading {
+  font-family: var(--font-warm-heading), Georgia, serif;
+}
+
+.menu-theme-bold {
+  --menu-background: #FFF6D6;
+  --menu-text: #141414;
+  --menu-accent: #D62F22;
+  background-color: var(--menu-background);
+  color: var(--menu-text);
+  font-family: var(--font-bold-body), sans-serif;
+}
+
+.menu-theme-bold .menu-heading {
+  font-family: var(--font-bold-heading), sans-serif;
+  text-transform: uppercase;
+}
+
+#public-menu[data-menu-language="en"] .menu-language-ne,
+#public-menu[data-menu-language="ne"] .menu-language-en {
+  display: none;
+}
+
+.menu-devanagari {
+  font-family: var(--font-menu-devanagari), sans-serif;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+@page table-tent {
+  size: A5 portrait;
+  margin: 0;
+}
+
+@page sticker {
+  size: 8cm 8cm;
+  margin: 0;
+}
+
+.qr-print-kit {
+  display: none;
+}
+
+@media print {
+  html,
+  body {
+    height: auto;
+    margin: 0;
+    background: white !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .qr-screen-only {
+    display: none !important;
+  }
+
+  .qr-print-kit,
+  .qr-print-kit * {
+    visibility: visible !important;
+  }
+
+  .qr-print-kit {
+    position: absolute;
+    inset: 0;
+    display: block !important;
+    width: 100%;
+  }
+
+  .qr-print-page {
+    box-sizing: border-box;
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    color: #141414;
+    background: white;
+    gap: 3mm;
+    text-align: center;
+    print-color-adjust: exact;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .qr-print-page--tent {
+    page: table-tent;
+    width: 148mm;
+    height: 210mm;
+    padding: 14mm;
+  }
+
+  .qr-print-page--sticker {
+    page: sticker;
+    width: 80mm;
+    height: 80mm;
+    padding: 3mm;
+    gap: 1mm;
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .qr-print-name {
+    max-width: 100%;
+    font-size: 26pt;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .qr-print-name-nepali {
+    max-width: 100%;
+    font-size: 18pt;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .qr-print-instruction {
+    margin-top: 2mm;
+    font-size: 18pt;
+    font-weight: 700;
+  }
+
+  .qr-print-instruction-nepali {
+    font-size: 14pt;
+  }
+
+  .qr-print-image {
+    width: 94mm;
+    height: 94mm;
+    object-fit: contain;
+  }
+
+  .qr-print-page--sticker .qr-print-name {
+    font-size: 13pt;
+  }
+
+  .qr-print-page--sticker .qr-print-name-nepali {
+    font-size: 10pt;
+    line-height: 1.3;
+  }
+
+  .qr-print-page--sticker .qr-print-image {
+    width: 54mm;
+    height: 54mm;
+  }
+
+  .qr-print-address {
+    max-width: 100%;
+    margin-top: 2mm;
+    font-size: 8pt;
+    overflow-wrap: anywhere;
+  }
+}

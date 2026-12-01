@@ -7,7 +7,7 @@ import { QrCode, UtensilsCrossed, UserRound } from "lucide-react";
 const navigationItems = [
   { label: "Menu", href: "/dashboard/menu", icon: UtensilsCrossed, available: true },
   { label: "Profile", href: "/dashboard/restaurant", icon: UserRound, available: true },
-  { label: "QR", href: "/dashboard/qr", icon: QrCode, available: false },
+  { label: "QR", href: "/dashboard/qr", icon: QrCode, available: true },
 ];
 
 export function DashboardNavigation() {

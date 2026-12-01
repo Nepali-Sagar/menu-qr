@@ -142,8 +142,9 @@ async function DashboardContent() {
     },
     {
       title: "Download QR",
-      detail: "Your QR code will be available after the QR step is built.",
+      detail: "Create a QR code and print-ready signs for your published menu.",
       complete: false,
+      href: "/dashboard/qr",
     },
   ];
 
