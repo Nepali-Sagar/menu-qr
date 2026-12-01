@@ -185,17 +185,17 @@ export function ImageUpload({
     <section className="rounded-xl border bg-white p-4">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
         <div
-          className="flex h-24 w-full items-center justify-center overflow-hidden rounded-lg bg-stone-100 sm:w-40"
+          className="relative flex h-24 w-full items-center justify-center overflow-hidden rounded-lg bg-stone-100 sm:w-40"
           style={{ minHeight: settings.height }}
         >
           {previewUrl ? (
             <Image
               alt={settings.label}
-              className="h-full w-full object-cover"
-              height={settings.height}
+              className="object-cover"
+              fill
+              sizes="(max-width: 640px) 100vw, 160px"
               src={previewUrl}
               unoptimized
-              width={160}
             />
           ) : (
             <span className="px-3 text-center text-sm text-muted-foreground">
