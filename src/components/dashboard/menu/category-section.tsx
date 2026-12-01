@@ -32,12 +32,16 @@ export function CategorySection({
   items,
   index,
   restaurantId,
+  totalItemCount,
+  isItemSearchActive,
 }: {
   category: MenuCategoryRecord;
   categories: MenuCategoryRecord[];
   items: MenuItemRecord[];
   index: number;
   restaurantId: string;
+  totalItemCount: number;
+  isItemSearchActive: boolean;
 }) {
   const [isEditing, setIsEditing] = useState(false);
   const [isAddingItem, setIsAddingItem] = useState(false);
@@ -78,7 +82,9 @@ export function CategorySection({
             <p className="mt-1 text-sm text-muted-foreground">{category.name_ne}</p>
           )}
           <p className="mt-1 text-sm text-muted-foreground">
-            {items.length} {items.length === 1 ? "item" : "items"}
+            {isItemSearchActive
+              ? `Showing ${items.length} of ${totalItemCount} items`
+              : `${totalItemCount} ${totalItemCount === 1 ? "item" : "items"}`}
           </p>
         </div>
 
@@ -148,9 +154,9 @@ export function CategorySection({
           <input type="hidden" name="category_id" value={category.id} />
           <button
             className="min-h-11 rounded-lg border px-4 text-sm font-medium text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
-            disabled={isDeleting || items.length > 0}
+            disabled={isDeleting || totalItemCount > 0}
             title={
-              items.length > 0
+              totalItemCount > 0
                 ? "Move or delete its items before deleting this category."
                 : undefined
             }
@@ -158,8 +164,8 @@ export function CategorySection({
           >
             {isDeleting
               ? "Deleting…"
-              : items.length > 0
-                ? `Delete (${items.length} items)`
+              : totalItemCount > 0
+                ? `Delete (${totalItemCount} items)`
                 : "Delete category"}
           </button>
         </form>
@@ -170,9 +176,9 @@ export function CategorySection({
         <MenuActionMessage state={deleteState} />
         <MenuActionMessage state={activeState} />
         <MenuActionMessage state={moveState} />
-        {items.length > 0 && (
+        {totalItemCount > 0 && (
           <p className="text-sm text-muted-foreground">
-            This category has {items.length} {items.length === 1 ? "item" : "items"}.
+            This category has {totalItemCount} {totalItemCount === 1 ? "item" : "items"}.
             Move or delete them before deleting the category.
           </p>
         )}
@@ -248,7 +254,7 @@ export function CategorySection({
           <ul className="mt-4 space-y-3">
             {items.map((item) => (
               <MenuItemRow
-                key={item.id}
+                key={`${item.id}-${item.is_available}-${item.price}`}
                 categories={categories}
                 item={item}
                 restaurantId={restaurantId}

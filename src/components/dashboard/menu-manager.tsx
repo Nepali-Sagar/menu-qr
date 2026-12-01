@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import {
   createCategory,
   type MenuActionState,
@@ -15,6 +15,8 @@ import { MenuActionMessage } from "@/components/dashboard/menu/action-message";
 const initialState: MenuActionState = { kind: "idle", message: "" };
 const inputClassName =
   "mt-2 min-h-12 w-full rounded-lg border border-input bg-white px-3 text-base shadow-sm outline-none transition focus-visible:ring-2 focus-visible:ring-ring";
+const filterInputClassName =
+  "mt-2 min-h-12 w-full rounded-lg border border-input bg-white px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 export function MenuManager({
   categories,
@@ -29,6 +31,39 @@ export function MenuManager({
     createCategory,
     initialState,
   );
+  const [selectedCategoryId, setSelectedCategoryId] = useState("all");
+  const [search, setSearch] = useState("");
+  const normalizedSearch = search.trim().toLowerCase();
+  const activeCategoryId =
+    selectedCategoryId === "all" ||
+    categories.some((category) => category.id === selectedCategoryId)
+      ? selectedCategoryId
+      : "all";
+
+  const visibleSections = categories.flatMap((category) => {
+    if (activeCategoryId !== "all" && category.id !== activeCategoryId) {
+      return [];
+    }
+
+    const categoryItems = items.filter((item) => item.category_id === category.id);
+    const visibleItems = normalizedSearch
+      ? categoryItems.filter((item) =>
+          [item.name, item.name_ne, item.description, item.description_ne].some(
+            (value) => value?.toLowerCase().includes(normalizedSearch),
+          ),
+        )
+      : categoryItems;
+
+    if (normalizedSearch && visibleItems.length === 0) {
+      return [];
+    }
+
+    return [{
+      category,
+      items: visibleItems,
+      totalItemCount: categoryItems.length,
+    }];
+  });
 
   return (
     <div className="mx-auto max-w-4xl space-y-7">
@@ -94,17 +129,53 @@ export function MenuManager({
 
       {categories.length > 0 ? (
         <div className="space-y-5">
+          <div className="grid gap-3 rounded-xl border bg-white p-4 sm:grid-cols-2">
+            <label className="block text-sm font-medium" htmlFor="menu-item-search">
+              Search items
+              <input
+                className={filterInputClassName}
+                id="menu-item-search"
+                onChange={(event) => setSearch(event.currentTarget.value)}
+                placeholder="Search by item name or description"
+                type="search"
+                value={search}
+              />
+            </label>
+            <label className="block text-sm font-medium" htmlFor="menu-category-filter">
+              Filter by category
+              <select
+                className={filterInputClassName}
+                id="menu-category-filter"
+                onChange={(event) => setSelectedCategoryId(event.currentTarget.value)}
+                value={activeCategoryId}
+              >
+                <option value="all">All categories</option>
+                {categories.map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
           <h2 className="text-lg font-semibold">Your menu</h2>
-          {categories.map((category, index) => (
+          {visibleSections.map(({ category, items: visibleItems, totalItemCount }) => (
             <CategorySection
               key={category.id}
               category={category}
               categories={categories}
-              index={index}
-              items={items.filter((item) => item.category_id === category.id)}
+              index={categories.findIndex((entry) => entry.id === category.id)}
+              items={visibleItems}
+              isItemSearchActive={Boolean(normalizedSearch)}
               restaurantId={restaurantId}
+              totalItemCount={totalItemCount}
             />
           ))}
+          {visibleSections.length === 0 && (
+            <p className="rounded-xl border border-dashed bg-white p-6 text-center text-sm text-muted-foreground">
+              No menu items match your search and category filter.
+            </p>
+          )}
         </div>
       ) : (
         <section className="rounded-2xl border border-dashed bg-white p-8 text-center">

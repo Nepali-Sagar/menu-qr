@@ -22,6 +22,14 @@ const categorySchema = z.object({
     .transform((value) => value || null),
 });
 
+const priceSchema = z
+  .string()
+  .trim()
+  .min(1, "Enter a price.")
+  .regex(/^\d+(?:\.\d{1,2})?$/, "Enter a non-negative number with up to 2 decimals.")
+  .transform(Number)
+  .pipe(z.number().max(99_999_999.99, "Price is too large."));
+
 const itemFields = {
   name: z.string().trim().min(1, "Enter an item name.").max(120),
   name_ne: z
@@ -39,13 +47,7 @@ const itemFields = {
     .trim()
     .max(500, "Use 500 characters or fewer.")
     .transform((value) => value || null),
-  price: z
-    .string()
-    .trim()
-    .min(1, "Enter a price.")
-    .regex(/^\d+(?:\.\d{1,2})?$/, "Enter a non-negative number with up to 2 decimals.")
-    .transform(Number)
-    .pipe(z.number().max(99_999_999.99, "Price is too large.")),
+  price: priceSchema,
   category_id: z.string().uuid("Choose a category."),
   is_available: z.boolean(),
 };
@@ -180,6 +182,8 @@ async function nextItemSortOrder(
 function refreshMenu() {
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/menu");
+  // Until public menu URLs exist, invalidate site-wide to avoid stale menu data.
+  revalidatePath("/", "layout");
 }
 
 export async function createCategory(
@@ -512,6 +516,82 @@ export async function updateMenuItem(
 
   refreshMenu();
   return { kind: "success", message: "Menu item updated." };
+}
+
+export async function setMenuItemAvailability(
+  itemId: string,
+  isAvailable: boolean,
+): Promise<MenuActionState> {
+  const parsed = z
+    .object({
+      item_id: uuidSchema,
+      is_available: z.boolean(),
+    })
+    .safeParse({ item_id: itemId, is_available: isAvailable });
+  if (!parsed.success) {
+    return actionFailure("Invalid menu item availability.");
+  }
+
+  const owner = await getOwnerContext();
+  if (!owner.ok) {
+    return owner.state;
+  }
+
+  const { data, error } = await owner.supabase
+    .from("menu_items")
+    .update({ is_available: parsed.data.is_available })
+    .eq("id", parsed.data.item_id)
+    .eq("restaurant_id", owner.restaurantId)
+    .select("id")
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(`Could not update item availability: ${error.message}`);
+  }
+  if (!data) {
+    return actionFailure("That menu item was not found in your restaurant.");
+  }
+
+  refreshMenu();
+  return { kind: "success", message: "Availability updated." };
+}
+
+export async function updateMenuItemPrice(
+  itemId: string,
+  price: string,
+): Promise<MenuActionState> {
+  const parsedItemId = uuidSchema.safeParse(itemId);
+  const parsedPrice = priceSchema.safeParse(price);
+  if (!parsedItemId.success || !parsedPrice.success) {
+    return actionFailure(
+      parsedPrice.success
+        ? "Invalid menu item."
+        : parsedPrice.error.issues[0]?.message ?? "Enter a valid price.",
+    );
+  }
+
+  const owner = await getOwnerContext();
+  if (!owner.ok) {
+    return owner.state;
+  }
+
+  const { data, error } = await owner.supabase
+    .from("menu_items")
+    .update({ price: parsedPrice.data })
+    .eq("id", parsedItemId.data)
+    .eq("restaurant_id", owner.restaurantId)
+    .select("id")
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(`Could not update the menu item price: ${error.message}`);
+  }
+  if (!data) {
+    return actionFailure("That menu item was not found in your restaurant.");
+  }
+
+  refreshMenu();
+  return { kind: "success", message: "Price updated." };
 }
 
 export async function deleteMenuItem(
