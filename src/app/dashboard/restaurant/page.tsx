@@ -1,17 +1,15 @@
 import { RestaurantForm, type RestaurantProfile } from "@/components/dashboard/restaurant-form";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { connection } from "next/server";
 import { redirect } from "next/navigation";
+import {
+  createSupabaseServerClient,
+  getSupabaseUser,
+} from "@/lib/supabase/server";
 
 export default async function RestaurantProfilePage() {
+  await connection();
   const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError) {
-    throw new Error(`Could not verify your session: ${authError.message}`);
-  }
+  const user = await getSupabaseUser(supabase);
   if (!user) {
     redirect("/login");
   }

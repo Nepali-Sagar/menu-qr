@@ -32,14 +32,15 @@ export async function proxy(request: NextRequest) {
     error,
   } = await supabase.auth.getUser();
 
-  if (error) {
+  if (error && error.name !== "AuthSessionMissingError") {
     throw error;
   }
+  const currentUser = error?.name === "AuthSessionMissingError" ? null : user;
 
   const isAuthPage = ["/login", "/signup"].includes(request.nextUrl.pathname);
   const isDashboardPage = request.nextUrl.pathname.startsWith("/dashboard");
 
-  if (!user && isDashboardPage) {
+  if (!currentUser && isDashboardPage) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set(
       "next",
@@ -52,7 +53,7 @@ export async function proxy(request: NextRequest) {
     return redirectResponse;
   }
 
-  if (user && isAuthPage) {
+  if (currentUser && isAuthPage) {
     const redirectResponse = NextResponse.redirect(
       new URL("/dashboard", request.url),
     );

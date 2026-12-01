@@ -1,9 +1,14 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { redirect } from "next/navigation";
+import { Suspense, type ReactNode } from "react";
 import { logout } from "@/app/auth/actions";
 import { DashboardNavigation } from "@/components/dashboard/dashboard-navigation";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import {
+  createSupabaseServerClient,
+  getSupabaseUser,
+} from "@/lib/supabase/server";
 
 export default async function DashboardLayout({
   children,
@@ -12,15 +17,23 @@ export default async function DashboardLayout({
     redirect("/login");
   }
 
-  const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-stone-50 text-sm text-muted-foreground">
+          Loading your dashboard…
+        </div>
+      }
+    >
+      <DashboardWorkspace>{children}</DashboardWorkspace>
+    </Suspense>
+  );
+}
 
-  if (error) {
-    throw error;
-  }
+async function DashboardWorkspace({ children }: { children: ReactNode }) {
+  await connection();
+  const supabase = await createSupabaseServerClient();
+  const user = await getSupabaseUser(supabase);
   if (!user) {
     redirect("/login");
   }

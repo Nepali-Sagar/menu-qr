@@ -2,7 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import {
+  createSupabaseServerClient,
+  getSupabaseUser,
+} from "@/lib/supabase/server";
 
 export type RestaurantFormState = {
   kind: "idle" | "success" | "notice" | "error";
@@ -48,14 +51,7 @@ export async function checkRestaurantSlug(slug: string) {
   }
 
   const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError) {
-    throw new Error(`Could not verify your session: ${authError.message}`);
-  }
+  const user = await getSupabaseUser(supabase);
   if (!user) {
     throw new Error("Please log in to check a restaurant address.");
   }
@@ -98,14 +94,7 @@ export async function saveRestaurantProfile(
   }
 
   const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError) {
-    throw new Error(`Could not verify your session: ${authError.message}`);
-  }
+  const user = await getSupabaseUser(supabase);
   if (!user) {
     return { kind: "error", message: "Your session expired. Please log in again." };
   }

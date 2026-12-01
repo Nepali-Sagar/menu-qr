@@ -27,3 +27,21 @@ export async function createSupabaseServerClient() {
     },
   );
 }
+
+export async function getSupabaseUser(
+  supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
+) {
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
+
+  if (error?.name === "AuthSessionMissingError") {
+    return null;
+  }
+  if (error) {
+    throw error;
+  }
+
+  return user;
+}

@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { connection } from "next/server";
+import {
+  createSupabaseServerClient,
+  getSupabaseUser,
+} from "@/lib/supabase/server";
 
 type ChecklistItemProps = {
   title: string;
@@ -43,15 +47,9 @@ function ChecklistItem({ title, detail, complete, href }: ChecklistItemProps) {
 }
 
 export default async function DashboardPage() {
+  await connection();
   const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError) {
-    throw new Error(`Could not verify your session: ${authError.message}`);
-  }
+  const user = await getSupabaseUser(supabase);
   if (!user) {
     redirect("/login");
   }
