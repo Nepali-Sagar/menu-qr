@@ -187,6 +187,7 @@ export async function saveRestaurantProfile(
 
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/restaurant");
+  revalidatePath(`/menu/${parsed.data.slug}`);
 
   if (publishBlocker) {
     return {

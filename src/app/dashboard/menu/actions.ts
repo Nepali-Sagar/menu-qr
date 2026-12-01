@@ -66,6 +66,7 @@ type OwnerContext =
       ok: true;
       supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>;
       restaurantId: string;
+      restaurantSlug: string | null;
       userId: string;
     }
   | { ok: false; state: MenuActionState };
@@ -100,7 +101,7 @@ async function getOwnerContext(): Promise<OwnerContext> {
 
   const { data: restaurant, error } = await supabase
     .from("restaurants")
-    .select("id")
+    .select("id, slug")
     .eq("owner_id", user.id)
     .maybeSingle();
 
@@ -118,6 +119,7 @@ async function getOwnerContext(): Promise<OwnerContext> {
     ok: true,
     supabase,
     restaurantId: restaurant.id,
+    restaurantSlug: restaurant.slug,
     userId: user.id,
   };
 }
@@ -179,11 +181,12 @@ async function nextItemSortOrder(
   return (data?.sort_order ?? -1) + 1;
 }
 
-function refreshMenu() {
+function refreshMenu(restaurantSlug: string | null) {
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/menu");
-  // Until public menu URLs exist, invalidate site-wide to avoid stale menu data.
-  revalidatePath("/", "layout");
+  if (restaurantSlug) {
+    revalidatePath(`/menu/${restaurantSlug}`);
+  }
 }
 
 export async function createCategory(
@@ -217,7 +220,7 @@ export async function createCategory(
     throw new Error(`Could not create the category: ${error.message}`);
   }
 
-  refreshMenu();
+  refreshMenu(owner.restaurantSlug);
   return { kind: "success", message: "Category added." };
 }
 
@@ -257,7 +260,7 @@ export async function updateCategory(
     return actionFailure("That category was not found in your restaurant.");
   }
 
-  refreshMenu();
+  refreshMenu(owner.restaurantSlug);
   return { kind: "success", message: "Category updated." };
 }
 
@@ -320,7 +323,7 @@ export async function deleteCategory(
     return actionFailure("That category was not found in your restaurant.");
   }
 
-  refreshMenu();
+  refreshMenu(owner.restaurantSlug);
   return { kind: "success", message: "Category deleted." };
 }
 
@@ -361,7 +364,7 @@ export async function setCategoryActive(
     return actionFailure("That category was not found in your restaurant.");
   }
 
-  refreshMenu();
+  refreshMenu(owner.restaurantSlug);
   return {
     kind: "success",
     message: parsed.data.is_active ? "Category activated." : "Category deactivated.",
@@ -416,7 +419,7 @@ export async function moveCategory(
     };
   }
 
-  refreshMenu();
+  refreshMenu(owner.restaurantSlug);
   return { kind: "success", message: "Category order updated." };
 }
 
@@ -462,7 +465,7 @@ export async function createMenuItem(
     throw new Error(`Could not create the menu item: ${error.message}`);
   }
 
-  refreshMenu();
+  refreshMenu(owner.restaurantSlug);
   return { kind: "success", message: "Menu item added." };
 }
 
@@ -514,7 +517,7 @@ export async function updateMenuItem(
     return actionFailure("That menu item was not found in your restaurant.");
   }
 
-  refreshMenu();
+  refreshMenu(owner.restaurantSlug);
   return { kind: "success", message: "Menu item updated." };
 }
 
@@ -552,7 +555,7 @@ export async function setMenuItemAvailability(
     return actionFailure("That menu item was not found in your restaurant.");
   }
 
-  refreshMenu();
+  refreshMenu(owner.restaurantSlug);
   return { kind: "success", message: "Availability updated." };
 }
 
@@ -590,7 +593,7 @@ export async function updateMenuItemPrice(
     return actionFailure("That menu item was not found in your restaurant.");
   }
 
-  refreshMenu();
+  refreshMenu(owner.restaurantSlug);
   return { kind: "success", message: "Price updated." };
 }
 
@@ -650,6 +653,6 @@ export async function deleteMenuItem(
     return actionFailure("That menu item was not found in your restaurant.");
   }
 
-  refreshMenu();
+  refreshMenu(owner.restaurantSlug);
   return { kind: "success", message: "Menu item deleted." };
 }

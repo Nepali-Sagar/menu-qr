@@ -32,7 +32,7 @@ export async function saveImageReference(
 
   const { data: restaurant, error: restaurantError } = await supabase
     .from("restaurants")
-    .select("id")
+    .select("id, slug")
     .eq("owner_id", user.id)
     .maybeSingle();
 
@@ -89,6 +89,9 @@ export async function saveImageReference(
     }
 
     revalidatePath("/dashboard/menu");
+    if (restaurant.slug) {
+      revalidatePath(`/menu/${restaurant.slug}`);
+    }
   } else {
     const imageColumn = parsed.data.kind === "logo" ? "logo_url" : "cover_url";
     const { error } = await supabase
@@ -102,6 +105,9 @@ export async function saveImageReference(
     }
 
     revalidatePath("/dashboard/restaurant");
+    if (restaurant.slug) {
+      revalidatePath(`/menu/${restaurant.slug}`);
+    }
   }
 
   return { success: true, publicUrl: imageUrl };
