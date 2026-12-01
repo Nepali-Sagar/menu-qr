@@ -57,7 +57,7 @@ from storage.buckets
 where id = 'restaurant-images';
 
 -- 8. Confirm the owner-only Storage policies exist.
-select policyname, roles, cmd
+select policyname, roles, cmd, qual, with_check
 from pg_policies
 where schemaname = 'storage'
   and tablename = 'objects'

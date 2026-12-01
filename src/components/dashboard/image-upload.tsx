@@ -144,6 +144,37 @@ export function ImageUpload({
 
       setStage("uploading");
       const supabase = createSupabaseBrowserClient();
+      const {
+        data: { user },
+        error: authError,
+      } = await supabase.auth.getUser();
+
+      if (authError?.name === "AuthSessionMissingError") {
+        throw new Error("Your browser session is missing. Sign out and sign in again.");
+      }
+      if (authError) {
+        throw new Error(`Could not verify your browser session: ${authError.message}`);
+      }
+      if (!user) {
+        throw new Error("Your browser session is missing. Sign out and sign in again.");
+      }
+
+      const { data: ownedRestaurant, error: restaurantError } = await supabase
+        .from("restaurants")
+        .select("id")
+        .eq("id", restaurantId)
+        .eq("owner_id", user.id)
+        .maybeSingle();
+
+      if (restaurantError) {
+        throw new Error(`Could not verify restaurant ownership: ${restaurantError.message}`);
+      }
+      if (!ownedRestaurant) {
+        throw new Error(
+          "This browser account cannot access this restaurant in the current Supabase project. Sign out and back in, then verify the app's Supabase project configuration.",
+        );
+      }
+
       const path = getStoragePath(kind, restaurantId, itemId);
       const { error: uploadError } = await supabase.storage
         .from("restaurant-images")

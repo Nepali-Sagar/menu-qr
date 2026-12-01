@@ -28,7 +28,7 @@ using (
   and exists (
     select 1
     from public.restaurants as r
-    where r.id::text = (storage.foldername(name))[1]
+    where r.id::text = (storage.foldername(storage.objects.name))[1]
       and r.owner_id = (select auth.uid())
   )
 );
@@ -43,7 +43,7 @@ with check (
   and exists (
     select 1
     from public.restaurants as r
-    where r.id::text = (storage.foldername(name))[1]
+    where r.id::text = (storage.foldername(storage.objects.name))[1]
       and r.owner_id = (select auth.uid())
   )
 );
@@ -58,7 +58,7 @@ using (
   and exists (
     select 1
     from public.restaurants as r
-    where r.id::text = (storage.foldername(name))[1]
+    where r.id::text = (storage.foldername(storage.objects.name))[1]
       and r.owner_id = (select auth.uid())
   )
 )
@@ -67,7 +67,7 @@ with check (
   and exists (
     select 1
     from public.restaurants as r
-    where r.id::text = (storage.foldername(name))[1]
+    where r.id::text = (storage.foldername(storage.objects.name))[1]
       and r.owner_id = (select auth.uid())
   )
 );
@@ -82,7 +82,7 @@ using (
   and exists (
     select 1
     from public.restaurants as r
-    where r.id::text = (storage.foldername(name))[1]
+    where r.id::text = (storage.foldername(storage.objects.name))[1]
       and r.owner_id = (select auth.uid())
   )
 );
